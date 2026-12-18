@@ -229,3 +229,24 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+@media print {
+  header,
+  footer,
+  nav,
+  aside,
+  button {
+    display: none !important;
+  }
+  .word-editor-paper {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+}

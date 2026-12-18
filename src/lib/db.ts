@@ -5,10 +5,13 @@ import path from "node:path";
 import { SEED_ARTICLES, SEED_SETUP_ITEMS } from "./seed-data";
 import { sanitizeRichHtml, slugifyVietnamese } from "./sanitize";
 import type {
+  ArticleCommentRecord,
   ArticleMeta,
   ArticleRecord,
+  ArticleRevisionRecord,
   ArticleSection,
   ArticleStatus,
+  ContributorStat,
   PartnerInquiryRecord,
   SetupItemRecord,
   UserRecord,
@@ -26,8 +29,8 @@ export function getDataDir(): string {
 
 export function getUploadsDir(): string {
   const dir = path.join(getDataDir(), "uploads");
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
+  if (!fs.existsSync(/*turbopackIgnore: true*/ dir)) {
+    fs.mkdirSync(/*turbopackIgnore: true*/ dir, { recursive: true });
   }
   return dir;
 }
@@ -86,6 +89,7 @@ function initSchema(db: Database.Database): void {
       meta_json TEXT NOT NULL DEFAULT '{}',
       featured INTEGER NOT NULL DEFAULT 0,
       views INTEGER NOT NULL DEFAULT 0,
+      helpful_votes INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       updated_at TEXT NOT NULL DEFAULT (datetime('now')),
       published_at TEXT,
@@ -104,6 +108,21 @@ function initSchema(db: Database.Database): void {
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       FOREIGN KEY (article_id) REFERENCES articles(id) ON DELETE CASCADE
     );
+
+    CREATE TABLE IF NOT EXISTS article_comments (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      article_id INTEGER NOT NULL,
+      user_id INTEGER,
+      author_name TEXT NOT NULL,
+      author_role TEXT NOT NULL DEFAULT 'guest',
+      content TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'approved' CHECK(status IN ('approved', 'hidden')),
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (article_id) REFERENCES articles(id) ON DELETE CASCADE,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_comments_article_status ON article_comments(article_id, status, created_at DESC);
 
     CREATE TABLE IF NOT EXISTS setup_items (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -130,9 +149,15 @@ function initSchema(db: Database.Database): void {
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
   `);
+
+  // Migration an toàn cho DB production đã tồn tại từ bản v1
+  const cols = db.prepare("PRAGMA table_info(articles)").all() as { name: string }[];
+  if (!cols.some((c) => c.name === "helpful_votes")) {
+    db.exec("ALTER TABLE articles ADD COLUMN helpful_votes INTEGER NOT NULL DEFAULT 0");
+  }
 }
 
-function seedIfEmpty(db: Database.Database): void {
+function ensureSeedData(db: Database.Database): void {
   const userCount = (db.prepare("SELECT COUNT(*) AS c FROM users").get() as { c: number }).c;
   let adminId: number | null = null;
 
@@ -161,33 +186,31 @@ function seedIfEmpty(db: Database.Database): void {
     adminId = adminRow?.id ?? null;
   }
 
-  const articleCount = (db.prepare("SELECT COUNT(*) AS c FROM articles").get() as { c: number }).c;
-  if (articleCount === 0) {
-    const insertArticle = db.prepare(`
-      INSERT INTO articles (
-        slug, section, category, title, summary, content_html, cover_image,
-        author_id, author_name, status, tags_json, meta_json, featured, published_at
-      ) VALUES (?, ?, ?, ?, ?, ?, '', ?, 'Bình Be', 'published', ?, ?, ?, datetime('now'))
-    `);
+  // Bổ sung an toàn bất kỳ bài chuẩn nào chưa tồn tại theo slug (không đè bài đã sửa)
+  const insertMissingArticle = db.prepare(`
+    INSERT OR IGNORE INTO articles (
+      slug, section, category, title, summary, content_html, cover_image,
+      author_id, author_name, status, tags_json, meta_json, featured, published_at
+    ) VALUES (?, ?, ?, ?, ?, ?, '', ?, 'Bình Be', 'published', ?, ?, ?, datetime('now'))
+  `);
 
-    const tx = db.transaction(() => {
-      for (const item of SEED_ARTICLES) {
-        insertArticle.run(
-          item.slug,
-          item.section,
-          item.category,
-          item.title,
-          item.summary,
-          sanitizeRichHtml(item.content_html),
-          adminId,
-          JSON.stringify(item.tags),
-          JSON.stringify(item.meta),
-          item.featured ? 1 : 0
-        );
-      }
-    });
-    tx();
-  }
+  const txArticles = db.transaction(() => {
+    for (const item of SEED_ARTICLES) {
+      insertMissingArticle.run(
+        item.slug,
+        item.section,
+        item.category,
+        item.title,
+        item.summary,
+        sanitizeRichHtml(item.content_html),
+        adminId,
+        JSON.stringify(item.tags),
+        JSON.stringify(item.meta),
+        item.featured ? 1 : 0
+      );
+    }
+  });
+  txArticles();
 
   const setupCount = (db.prepare("SELECT COUNT(*) AS c FROM setup_items").get() as { c: number }).c;
   if (setupCount === 0) {
@@ -230,7 +253,7 @@ export function getDb(): Database.Database {
   db.pragma("foreign_keys = ON");
 
   initSchema(db);
-  seedIfEmpty(db);
+  ensureSeedData(db);
 
   globalThis.__binhbeDb = db;
   return db;
@@ -254,6 +277,7 @@ interface RawArticleRow {
   meta_json: string;
   featured: number;
   views: number;
+  helpful_votes: number;
   created_at: string;
   updated_at: string;
   published_at: string | null;
@@ -293,6 +317,7 @@ function parseArticleRow(row: RawArticleRow): ArticleRecord {
     meta,
     featured: row.featured === 1,
     views: row.views,
+    helpful_votes: row.helpful_votes ?? 0,
     created_at: row.created_at,
     updated_at: row.updated_at,
     published_at: row.published_at,
@@ -349,6 +374,23 @@ export function listArticles(options?: {
     )
     .all(...params) as RawArticleRow[];
 
+  return rows.map(parseArticleRow);
+}
+
+export function getRelatedArticles(
+  excludeId: number,
+  section: ArticleSection,
+  limit = 3
+): ArticleRecord[] {
+  const db = getDb();
+  const rows = db
+    .prepare(
+      `SELECT * FROM articles
+       WHERE status = 'published' AND id != ?
+       ORDER BY CASE WHEN section = ? THEN 0 ELSE 1 END, featured DESC, views DESC, id DESC
+       LIMIT ?`
+    )
+    .all(excludeId, section, limit) as RawArticleRow[];
   return rows.map(parseArticleRow);
 }
 
@@ -529,6 +571,177 @@ export function incrementArticleViews(id: number): void {
   db.prepare("UPDATE articles SET views = views + 1 WHERE id = ?").run(id);
 }
 
+export function voteArticleHelpful(id: number): number | null {
+  const db = getDb();
+  const res = db
+    .prepare("UPDATE articles SET helpful_votes = helpful_votes + 1 WHERE id = ? AND status = 'published'")
+    .run(id);
+  if (res.changes === 0) return null;
+  const row = db.prepare("SELECT helpful_votes FROM articles WHERE id = ?").get(id) as
+    | { helpful_votes: number }
+    | undefined;
+  return row?.helpful_votes ?? null;
+}
+
+export function listArticleRevisions(articleId: number): ArticleRevisionRecord[] {
+  const db = getDb();
+  return db
+    .prepare(
+      "SELECT id, article_id, editor_name, title, created_at FROM article_revisions WHERE article_id = ? ORDER BY id DESC LIMIT 15"
+    )
+    .all(articleId) as ArticleRevisionRecord[];
+}
+
+export function listArticleComments(
+  articleId: number,
+  includeHidden = false
+): ArticleCommentRecord[] {
+  const db = getDb();
+  const where = includeHidden ? "WHERE article_id = ?" : "WHERE article_id = ? AND status = 'approved'";
+  return db
+    .prepare(
+      `SELECT id, article_id, user_id, author_name, author_role, content, status, created_at
+       FROM article_comments ${where}
+       ORDER BY created_at DESC, id DESC
+       LIMIT 100`
+    )
+    .all(articleId) as ArticleCommentRecord[];
+}
+
+export function listAllComments(limit = 100): ArticleCommentRecord[] {
+  const db = getDb();
+  return db
+    .prepare(
+      `SELECT c.id, c.article_id, a.title AS article_title, a.slug AS article_slug, a.section AS article_section,
+              c.user_id, c.author_name, c.author_role, c.content, c.status, c.created_at
+       FROM article_comments c
+       LEFT JOIN articles a ON a.id = c.article_id
+       ORDER BY c.created_at DESC, c.id DESC
+       LIMIT ?`
+    )
+    .all(limit) as ArticleCommentRecord[];
+}
+
+export function createArticleComment(input: {
+  article_id: number;
+  user_id: number | null;
+  author_name: string;
+  author_role: string;
+  content: string;
+}): ArticleCommentRecord {
+  const db = getDb();
+  const res = db
+    .prepare(
+      `INSERT INTO article_comments (article_id, user_id, author_name, author_role, content, status)
+       VALUES (?, ?, ?, ?, ?, 'approved')`
+    )
+    .run(
+      input.article_id,
+      input.user_id,
+      input.author_name.trim(),
+      input.author_role,
+      input.content.trim()
+    );
+  return db
+    .prepare(
+      "SELECT id, article_id, user_id, author_name, author_role, content, status, created_at FROM article_comments WHERE id = ?"
+    )
+    .get(Number(res.lastInsertRowid)) as ArticleCommentRecord;
+}
+
+export function updateCommentStatus(id: number, status: "approved" | "hidden"): boolean {
+  const db = getDb();
+  return db.prepare("UPDATE article_comments SET status = ? WHERE id = ?").run(status, id).changes > 0;
+}
+
+export function deleteArticleComment(id: number): boolean {
+  const db = getDb();
+  return db.prepare("DELETE FROM article_comments WHERE id = ?").run(id).changes > 0;
+}
+
+export function listTopContributors(limit = 6): ContributorStat[] {
+  const db = getDb();
+  return db
+    .prepare(
+      `SELECT
+        a.author_name,
+        u.username,
+        COALESCE(u.role, 'contributor') AS role,
+        COUNT(a.id) AS article_count,
+        COALESCE(SUM(a.views), 0) AS total_views,
+        COALESCE(SUM(a.helpful_votes), 0) AS total_votes
+       FROM articles a
+       LEFT JOIN users u ON u.id = a.author_id
+       WHERE a.status = 'published'
+       GROUP BY a.author_name, u.username, u.role
+       ORDER BY article_count DESC, total_views DESC
+       LIMIT ?`
+    )
+    .all(limit) as ContributorStat[];
+}
+
+export function searchAllContent(query: string): {
+  articles: Pick<ArticleRecord, "id" | "slug" | "section" | "category" | "title" | "summary">[];
+  setup: SetupItemRecord[];
+} {
+  const q = query.trim();
+  const db = getDb();
+  if (!q) {
+    const recent = db
+      .prepare(
+        "SELECT id, slug, section, category, title, summary FROM articles WHERE status = 'published' ORDER BY featured DESC, views DESC LIMIT 8"
+      )
+      .all() as Pick<ArticleRecord, "id" | "slug" | "section" | "category" | "title" | "summary">[];
+    return { articles: recent, setup: [] };
+  }
+
+  const like = `%${q}%`;
+  const articles = db
+    .prepare(
+      `SELECT id, slug, section, category, title, summary
+       FROM articles
+       WHERE status = 'published'
+         AND (title LIKE ? OR summary LIKE ? OR category LIKE ? OR tags_json LIKE ? OR content_html LIKE ?)
+       ORDER BY CASE WHEN title LIKE ? THEN 0 ELSE 1 END, featured DESC, views DESC
+       LIMIT 12`
+    )
+    .all(like, like, like, like, like, like) as Pick<
+    ArticleRecord,
+    "id" | "slug" | "section" | "category" | "title" | "summary"
+  >[];
+
+  const setup = db
+    .prepare(
+      `SELECT * FROM setup_items
+       WHERE name LIKE ? OR role_desc LIKE ? OR specs_summary LIKE ? OR zone LIKE ?
+       ORDER BY sort_order ASC
+       LIMIT 6`
+    )
+    .all(like, like, like, like) as SetupItemRecord[];
+
+  return { articles, setup };
+}
+
+export function changeUserPassword(
+  userId: number,
+  currentPassword: string,
+  newPassword: string
+): { ok: boolean; error?: string } {
+  if (newPassword.length < 6) {
+    return { ok: false, error: "Mật khẩu mới cần tối thiểu 6 ký tự." };
+  }
+  const db = getDb();
+  const row = db.prepare("SELECT password_hash FROM users WHERE id = ?").get(userId) as
+    | { password_hash: string }
+    | undefined;
+  if (!row) return { ok: false, error: "Không tìm thấy tài khoản." };
+  if (!verifyPassword(currentPassword, row.password_hash)) {
+    return { ok: false, error: "Mật khẩu hiện tại chưa chính xác." };
+  }
+  db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(hashPassword(newPassword), userId);
+  return { ok: true };
+}
+
 export function listSetupItems(): SetupItemRecord[] {
   const db = getDb();
   return db
@@ -627,6 +840,9 @@ export function getSiteStats(): {
   aiCount: number;
   wikiCount: number;
   inquiryCount: number;
+  totalViews: number;
+  commentsCount: number;
+  contributorsCount: number;
 } {
   const db = getDb();
   const publishedTotal = (
@@ -655,5 +871,31 @@ export function getSiteStats(): {
       c: number;
     }
   ).c;
-  return { publishedTotal, pendingCount, labCount, aiCount, wikiCount, inquiryCount };
+  const totalViews = (
+    db.prepare("SELECT COALESCE(SUM(views), 0) AS s FROM articles WHERE status = 'published'").get() as {
+      s: number;
+    }
+  ).s;
+  const commentsCount = (
+    db.prepare("SELECT COUNT(*) AS c FROM article_comments WHERE status = 'approved'").get() as {
+      c: number;
+    }
+  ).c;
+  const contributorsCount = (
+    db
+      .prepare("SELECT COUNT(DISTINCT author_name) AS c FROM articles WHERE status = 'published'")
+      .get() as { c: number }
+  ).c;
+
+  return {
+    publishedTotal,
+    pendingCount,
+    labCount,
+    aiCount,
+    wikiCount,
+    inquiryCount,
+    totalViews,
+    commentsCount,
+    contributorsCount,
+  };
 }

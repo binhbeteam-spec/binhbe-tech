@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, ImagePlus, Save, Send, UploadCloud } from "lucide-react";
+import { CheckCircle2, ImagePlus, Plus, RotateCcw, Save, Send, Trash2, UploadCloud } from "lucide-react";
 import { WordEditor } from "./WordEditor";
 import type { ArticleMeta, ArticleRecord, ArticleSection, ArticleStatus, UserRecord } from "@/lib/types";
 
@@ -12,6 +12,19 @@ const CATEGORIES_BY_SECTION: Record<ArticleSection, string[]> = {
   ai: ["Video Automation", "VPS & Agent", "Kịch bản & Edit", "AI Media", "Công cụ nội bộ"],
   wiki: ["Tay cầm & FCO", "OBS & Livestream", "Âm thanh & Phòng thu", "VPS & Mạng", "Windows & SSD"],
 };
+
+const AUTOSAVE_KEY = "binhbe_word_autosave_v2";
+
+interface AutosaveSnapshot {
+  section: ArticleSection;
+  category: string;
+  title: string;
+  summary: string;
+  contentHtml: string;
+  tagsText: string;
+  meta: ArticleMeta;
+  savedAt: string;
+}
 
 interface ArticleEditorStudioProps {
   user: UserRecord | null;
@@ -33,6 +46,7 @@ export function ArticleEditorStudio({ user, initialArticle }: ArticleEditorStudi
     initialArticle?.content_html ||
       "<h2>Đặt vấn đề</h2><p>Mô tả ngắn gọn bối cảnh hoặc thiết bị bạn muốn chia sẻ với cộng đồng...</p><h2>Chi tiết thực tế</h2><p>Ghi rõ các bước thực hiện, số liệu đo được hoặc cảm nhận sử dụng...</p>"
   );
+  const [editorSyncVersion, setEditorSyncVersion] = useState(0);
   const [coverImage, setCoverImage] = useState(initialArticle?.cover_image || "");
   const [tagsText, setTagsText] = useState(initialArticle?.tags.join(", ") || "");
   const [authorName, setAuthorName] = useState(
@@ -40,9 +54,10 @@ export function ArticleEditorStudio({ user, initialArticle }: ArticleEditorStudi
   );
   const [authorContact, setAuthorContact] = useState(initialArticle?.author_contact || "");
   const [featured, setFeatured] = useState(initialArticle?.featured || false);
-
-  // Meta fields
   const [meta, setMeta] = useState<ArticleMeta>(initialArticle?.meta || {});
+
+  const [pendingDraft, setPendingDraft] = useState<AutosaveSnapshot | null>(null);
+  const [autoSavedLabel, setAutoSavedLabel] = useState<string>("");
 
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -51,6 +66,71 @@ export function ArticleEditorStudio({ user, initialArticle }: ArticleEditorStudi
 
   const coverFileRef = useRef<HTMLInputElement>(null);
   const [uploadingCover, setUploadingCover] = useState(false);
+
+  // Kiểm tra bản nháp tự lưu cục bộ khi mở trang viết bài mới
+  useEffect(() => {
+    if (isEditing) return;
+    const timer = window.setTimeout(() => {
+      try {
+        const raw = localStorage.getItem(AUTOSAVE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw) as AutosaveSnapshot;
+        if (parsed && (parsed.title?.trim() || parsed.contentHtml?.length > 180)) {
+          setPendingDraft(parsed);
+        }
+      } catch {
+        // Bỏ qua
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [isEditing]);
+
+  // Tự động lưu bản nháp cục bộ sau 1.8 giây ngừng gõ
+  useEffect(() => {
+    if (isEditing) return;
+    if (!title.trim() && contentHtml.length < 180) return;
+    const t = window.setTimeout(() => {
+      try {
+        const snap: AutosaveSnapshot = {
+          section,
+          category,
+          title,
+          summary,
+          contentHtml,
+          tagsText,
+          meta,
+          savedAt: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }),
+        };
+        localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(snap));
+        setAutoSavedLabel(`Đã tự lưu cục bộ lúc ${snap.savedAt}`);
+      } catch {
+        // Bỏ qua
+      }
+    }, 1800);
+    return () => window.clearTimeout(t);
+  }, [isEditing, section, category, title, summary, contentHtml, tagsText, meta]);
+
+  const restoreLocalDraft = () => {
+    if (!pendingDraft) return;
+    setSection(pendingDraft.section);
+    setCategory(pendingDraft.category);
+    setTitle(pendingDraft.title);
+    setSummary(pendingDraft.summary);
+    setContentHtml(pendingDraft.contentHtml);
+    setTagsText(pendingDraft.tagsText);
+    setMeta(pendingDraft.meta || {});
+    setEditorSyncVersion((v) => v + 1);
+    setPendingDraft(null);
+  };
+
+  const discardLocalDraft = () => {
+    try {
+      localStorage.removeItem(AUTOSAVE_KEY);
+    } catch {
+      // Bỏ qua
+    }
+    setPendingDraft(null);
+  };
 
   const handleSectionChange = (next: ArticleSection) => {
     setSection(next);
@@ -100,6 +180,15 @@ export function ArticleEditorStudio({ user, initialArticle }: ArticleEditorStudi
         .filter(Boolean)
         .slice(0, 8);
 
+      const cleanedMeta: ArticleMeta = {
+        ...meta,
+        specs: (meta.specs || []).filter((r) => r.label.trim() && r.value.trim()),
+        scores: (meta.scores || []).filter((s) => s.label.trim() && Number.isFinite(s.score)),
+        durabilityLogs: (meta.durabilityLogs || []).filter(
+          (l) => l.milestone.trim() && l.note.trim()
+        ),
+      };
+
       const payload = {
         section,
         category,
@@ -111,7 +200,7 @@ export function ArticleEditorStudio({ user, initialArticle }: ArticleEditorStudi
         author_contact: authorContact.trim(),
         status: targetStatus,
         tags,
-        meta,
+        meta: cleanedMeta,
         featured: isStaff ? featured : false,
       };
 
@@ -128,6 +217,14 @@ export function ArticleEditorStudio({ user, initialArticle }: ArticleEditorStudi
       if (!res.ok || !data.article) {
         setErrorMsg(data.error || "Không thể lưu bài viết.");
         return;
+      }
+
+      if (!isEditing) {
+        try {
+          localStorage.removeItem(AUTOSAVE_KEY);
+        } catch {
+          // Bỏ qua
+        }
       }
 
       setSubmittedArticle(data.article);
@@ -148,8 +245,13 @@ export function ArticleEditorStudio({ user, initialArticle }: ArticleEditorStudi
     }
   };
 
+  // Helpers cho danh sách động trong Tech Lab
+  const specsList = meta.specs || [];
+  const scoresList = meta.scores || [];
+  const logsList = meta.durabilityLogs || [];
+
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 py-6 space-y-6">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 py-6 space-y-5">
       {/* Thanh tiêu đề tài liệu */}
       <div
         className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 rounded-lg border p-4"
@@ -160,11 +262,16 @@ export function ArticleEditorStudio({ user, initialArticle }: ArticleEditorStudi
       >
         <div className="space-y-1">
           <h1 className="text-xl font-bold tracking-tight" style={{ color: "var(--text-main)" }}>
-            {isEditing ? "Chỉnh sửa bài viết" : "Soạn thảo & Đóng góp bài viết"}
+            {isEditing ? "Chỉnh sửa bài viết" : "Trình soạn thảo & Đóng góp bài viết (Word Pro)"}
           </h1>
           <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-            Giao diện soạn thảo trực quan tương tự Word Office: hỗ trợ dán từ Word, chèn bảng thông số,
-            tải ảnh minh họa và nhúng video YouTube.
+            Hỗ trợ dán trực tiếp từ Word, chọn mẫu Tech Lab / Wiki / AI, chèn bảng, tải ảnh, xem
+            trước và tự động lưu nháp trên máy.
+            {autoSavedLabel && (
+              <span className="ml-2 font-mono text-xs" style={{ color: "var(--status-ok)" }}>
+                · {autoSavedLabel}
+              </span>
+            )}
           </p>
         </div>
 
@@ -210,6 +317,41 @@ export function ArticleEditorStudio({ user, initialArticle }: ArticleEditorStudi
           )}
         </div>
       </div>
+
+      {/* Khôi phục bản nháp tự lưu */}
+      {pendingDraft && (
+        <div
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-3 text-xs"
+          style={{
+            borderColor: "var(--status-warn)",
+            backgroundColor: "#fffbeb",
+            color: "#78350f",
+          }}
+        >
+          <span>
+            Phát hiện bản nháp bạn đang soạn dở lúc <strong>{pendingDraft.savedAt}</strong>
+            {pendingDraft.title ? ` (“${pendingDraft.title}”)` : ""}.
+          </span>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={restoreLocalDraft}
+              className="inline-flex items-center gap-1 rounded px-3 py-1.5 font-semibold text-white"
+              style={{ backgroundColor: "var(--brand-primary)" }}
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Khôi phục bản nháp</span>
+            </button>
+            <button
+              type="button"
+              onClick={discardLocalDraft}
+              className="rounded border border-amber-400 px-2.5 py-1.5 font-medium"
+            >
+              Bỏ qua
+            </button>
+          </div>
+        </div>
+      )}
 
       {errorMsg && (
         <div
@@ -257,7 +399,6 @@ export function ArticleEditorStudio({ user, initialArticle }: ArticleEditorStudi
         </div>
       )}
 
-      {/* Bố cục 2 phần: Cột thông số tài liệu + Khung soạn thảo Word */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         <div className="xl:col-span-8 space-y-4 min-w-0">
           <div
@@ -314,10 +455,14 @@ export function ArticleEditorStudio({ user, initialArticle }: ArticleEditorStudi
             </div>
           </div>
 
-          <WordEditor initialHtml={contentHtml} onChangeHtml={setContentHtml} />
+          <WordEditor
+            initialHtml={contentHtml}
+            externalVersion={editorSyncVersion}
+            onChangeHtml={setContentHtml}
+          />
         </div>
 
-        {/* Cột thuộc tính bài viết bên phải */}
+        {/* Cột thuộc tính & Trình dựng dữ liệu cấu trúc */}
         <aside className="xl:col-span-4 space-y-4">
           <div
             className="rounded-lg border p-4 space-y-4"
@@ -339,10 +484,7 @@ export function ArticleEditorStudio({ user, initialArticle }: ArticleEditorStudi
                 value={section}
                 onChange={(e) => handleSectionChange(e.target.value as ArticleSection)}
                 className="w-full rounded-md border px-3 py-2 text-sm"
-                style={{
-                  backgroundColor: "var(--bg-surface)",
-                  borderColor: "var(--border-strong)",
-                }}
+                style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-strong)" }}
               >
                 <option value="lab">Tech Lab (Đánh giá &amp; So sánh Gear)</option>
                 <option value="ai">AI &amp; Tự động hóa (Blueprint)</option>
@@ -359,10 +501,7 @@ export function ArticleEditorStudio({ user, initialArticle }: ArticleEditorStudi
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
                 className="w-full rounded-md border px-3 py-2 text-sm"
-                style={{
-                  backgroundColor: "var(--bg-surface)",
-                  borderColor: "var(--border-strong)",
-                }}
+                style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-strong)" }}
               >
                 {CATEGORIES_BY_SECTION[section].map((cat) => (
                   <option key={cat} value={cat}>
@@ -383,10 +522,7 @@ export function ArticleEditorStudio({ user, initialArticle }: ArticleEditorStudi
                 onChange={(e) => setTagsText(e.target.value)}
                 placeholder="FC Online, Tay cầm, OBS, VPS..."
                 className="w-full rounded-md border px-3 py-2 text-sm"
-                style={{
-                  backgroundColor: "var(--bg-surface)",
-                  borderColor: "var(--border-strong)",
-                }}
+                style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-strong)" }}
               />
             </div>
 
@@ -402,10 +538,7 @@ export function ArticleEditorStudio({ user, initialArticle }: ArticleEditorStudi
                   onChange={(e) => setCoverImage(e.target.value)}
                   placeholder="/api/uploads/... hoặc URL ảnh"
                   className="flex-1 min-w-0 rounded-md border px-2.5 py-2 text-xs"
-                  style={{
-                    backgroundColor: "var(--bg-surface)",
-                    borderColor: "var(--border-strong)",
-                  }}
+                  style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-strong)" }}
                 />
                 <input
                   ref={coverFileRef}
@@ -430,11 +563,11 @@ export function ArticleEditorStudio({ user, initialArticle }: ArticleEditorStudi
             {!user && (
               <div className="space-y-3 pt-2 border-t" style={{ borderColor: "var(--border-line)" }}>
                 <p className="text-xs" style={{ color: "var(--text-muted)" }}>
-                  Bạn có thể gửi bài ngay không cần tài khoản, hoặc{" "}
+                  Gửi bài ngay không cần tài khoản, hoặc{" "}
                   <Link href="/dang-nhap" className="underline font-semibold">
                     đăng nhập / đăng ký
                   </Link>{" "}
-                  để lưu nháp và theo dõi lịch sử duyệt.
+                  để lưu nháp và theo dõi duyệt bài.
                 </p>
                 <div>
                   <label htmlFor="guest-author" className="block text-xs font-semibold mb-1">
@@ -447,10 +580,7 @@ export function ArticleEditorStudio({ user, initialArticle }: ArticleEditorStudi
                     onChange={(e) => setAuthorName(e.target.value)}
                     placeholder="Tên hoặc nickname Discord của bạn"
                     className="w-full rounded-md border px-3 py-2 text-sm"
-                    style={{
-                      backgroundColor: "var(--bg-surface)",
-                      borderColor: "var(--border-strong)",
-                    }}
+                    style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-strong)" }}
                   />
                 </div>
                 <div>
@@ -464,10 +594,7 @@ export function ArticleEditorStudio({ user, initialArticle }: ArticleEditorStudi
                     onChange={(e) => setAuthorContact(e.target.value)}
                     placeholder="@discord hoặc email để admin phản hồi"
                     className="w-full rounded-md border px-3 py-2 text-sm"
-                    style={{
-                      backgroundColor: "var(--bg-surface)",
-                      borderColor: "var(--border-strong)",
-                    }}
+                    style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-strong)" }}
                   />
                 </div>
               </div>
@@ -485,16 +612,13 @@ export function ArticleEditorStudio({ user, initialArticle }: ArticleEditorStudi
             )}
           </div>
 
-          {/* Thông số bổ sung theo chuyên mục */}
+          {/* Thông số cấu trúc theo chuyên mục */}
           <div
-            className="rounded-lg border p-4 space-y-3"
-            style={{
-              backgroundColor: "var(--bg-surface)",
-              borderColor: "var(--border-line)",
-            }}
+            className="rounded-lg border p-4 space-y-3.5"
+            style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-line)" }}
           >
             <h2 className="text-sm font-bold border-b pb-2" style={{ borderColor: "var(--border-line)" }}>
-              Thông tin cấu trúc ({section === "lab" ? "Tech Lab" : section === "ai" ? "AI Blueprint" : "Tech Wiki"})
+              Dữ liệu cấu trúc ({section === "lab" ? "Tech Lab" : section === "ai" ? "AI Blueprint" : "Tech Wiki"})
             </h2>
 
             {section === "lab" && (
@@ -513,6 +637,7 @@ export function ArticleEditorStudio({ user, initialArticle }: ArticleEditorStudi
                     style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-surface)" }}
                   />
                 </div>
+
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label htmlFor="meta-price" className="block text-xs font-semibold mb-1">
@@ -551,6 +676,22 @@ export function ArticleEditorStudio({ user, initialArticle }: ArticleEditorStudi
                     />
                   </div>
                 </div>
+
+                <div>
+                  <label htmlFor="meta-yt" className="block text-xs font-semibold mb-1">
+                    Link video YouTube review (tùy chọn)
+                  </label>
+                  <input
+                    id="meta-yt"
+                    type="url"
+                    value={meta.youtubeUrl || ""}
+                    onChange={(e) => setMeta({ ...meta, youtubeUrl: e.target.value })}
+                    placeholder="https://www.youtube.com/watch?v=..."
+                    className="w-full rounded-md border px-2.5 py-1.5 text-xs"
+                    style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-surface)" }}
+                  />
+                </div>
+
                 <div>
                   <label htmlFor="meta-goodfor" className="block text-xs font-semibold mb-1">
                     Ai nên mua
@@ -564,6 +705,7 @@ export function ArticleEditorStudio({ user, initialArticle }: ArticleEditorStudi
                     style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-surface)" }}
                   />
                 </div>
+
                 <div>
                   <label htmlFor="meta-skipif" className="block text-xs font-semibold mb-1">
                     Ai nên bỏ qua / Nhược điểm
@@ -577,6 +719,194 @@ export function ArticleEditorStudio({ user, initialArticle }: ArticleEditorStudi
                     style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-surface)" }}
                   />
                 </div>
+
+                {/* Bộ dựng Điểm thành phần */}
+                <div className="space-y-2 pt-2 border-t" style={{ borderColor: "var(--border-line)" }}>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold">Điểm thành phần ({scoresList.length})</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setMeta({ ...meta, scores: [...scoresList, { label: "", score: 8.5 }] })
+                      }
+                      className="inline-flex items-center gap-1 text-xs font-semibold"
+                      style={{ color: "var(--brand-primary)" }}
+                    >
+                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Thêm tiêu chí</span>
+                    </button>
+                  </div>
+                  {scoresList.map((sc, idx) => (
+                    <div key={idx} className="flex gap-1.5 items-center">
+                      <input
+                        type="text"
+                        placeholder="Tiêu chí (vd: Độ bền)"
+                        value={sc.label}
+                        onChange={(e) => {
+                          const next = [...scoresList];
+                          next[idx] = { ...sc, label: e.target.value };
+                          setMeta({ ...meta, scores: next });
+                        }}
+                        className="flex-1 min-w-0 rounded border px-2 py-1 text-xs"
+                        style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-surface)" }}
+                      />
+                      <input
+                        type="number"
+                        step="0.1"
+                        min="1"
+                        max="10"
+                        value={sc.score}
+                        onChange={(e) => {
+                          const next = [...scoresList];
+                          next[idx] = { ...sc, score: Number(e.target.value) };
+                          setMeta({ ...meta, scores: next });
+                        }}
+                        className="w-16 rounded border px-2 py-1 text-xs font-mono"
+                        style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-surface)" }}
+                      />
+                      <button
+                        type="button"
+                        aria-label="Xóa tiêu chí"
+                        onClick={() =>
+                          setMeta({ ...meta, scores: scoresList.filter((_, i) => i !== idx) })
+                        }
+                        className="p-1 text-red-700"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Bộ dựng Bảng thông số */}
+                <div className="space-y-2 pt-2 border-t" style={{ borderColor: "var(--border-line)" }}>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold">Thông số kỹ thuật ({specsList.length})</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setMeta({ ...meta, specs: [...specsList, { label: "", value: "" }] })
+                      }
+                      className="inline-flex items-center gap-1 text-xs font-semibold"
+                      style={{ color: "var(--brand-primary)" }}
+                    >
+                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Thêm dòng</span>
+                    </button>
+                  </div>
+                  {specsList.map((row, idx) => (
+                    <div key={idx} className="flex gap-1.5 items-center">
+                      <input
+                        type="text"
+                        placeholder="Tên thông số"
+                        value={row.label}
+                        onChange={(e) => {
+                          const next = [...specsList];
+                          next[idx] = { ...row, label: e.target.value };
+                          setMeta({ ...meta, specs: next });
+                        }}
+                        className="w-2/5 rounded border px-2 py-1 text-xs"
+                        style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-surface)" }}
+                      />
+                      <input
+                        type="text"
+                        placeholder="Giá trị đo được"
+                        value={row.value}
+                        onChange={(e) => {
+                          const next = [...specsList];
+                          next[idx] = { ...row, value: e.target.value };
+                          setMeta({ ...meta, specs: next });
+                        }}
+                        className="flex-1 min-w-0 rounded border px-2 py-1 text-xs"
+                        style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-surface)" }}
+                      />
+                      <button
+                        type="button"
+                        aria-label="Xóa dòng thông số"
+                        onClick={() =>
+                          setMeta({ ...meta, specs: specsList.filter((_, i) => i !== idx) })
+                        }
+                        className="p-1 text-red-700"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Bộ dựng Nhật ký độ bền */}
+                <div className="space-y-2 pt-2 border-t" style={{ borderColor: "var(--border-line)" }}>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold">Nhật ký độ bền ({logsList.length})</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setMeta({
+                          ...meta,
+                          durabilityLogs: [...logsList, { milestone: "Sau 30 ngày", note: "" }],
+                        })
+                      }
+                      className="inline-flex items-center gap-1 text-xs font-semibold"
+                      style={{ color: "var(--brand-primary)" }}
+                    >
+                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Thêm mốc</span>
+                    </button>
+                  </div>
+                  {logsList.map((log, idx) => (
+                    <div key={idx} className="space-y-1 rounded border p-2" style={{ borderColor: "var(--border-line)" }}>
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="text"
+                          placeholder="Mốc (vd: Ngày 1 / Sau 6 tháng)"
+                          value={log.milestone}
+                          onChange={(e) => {
+                            const next = [...logsList];
+                            next[idx] = { ...log, milestone: e.target.value };
+                            setMeta({ ...meta, durabilityLogs: next });
+                          }}
+                          className="flex-1 rounded border px-2 py-1 text-xs font-mono"
+                          style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-surface)" }}
+                        />
+                        <button
+                          type="button"
+                          aria-label="Xóa mốc độ bền"
+                          onClick={() =>
+                            setMeta({
+                              ...meta,
+                              durabilityLogs: logsList.filter((_, i) => i !== idx),
+                            })
+                          }
+                          className="p-1 text-red-700"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                      <textarea
+                        rows={2}
+                        placeholder="Ghi nhận độ bền thực tế..."
+                        value={log.note}
+                        onChange={(e) => {
+                          const next = [...logsList];
+                          next[idx] = { ...log, note: e.target.value };
+                          setMeta({ ...meta, durabilityLogs: next });
+                        }}
+                        className="w-full rounded border px-2 py-1 text-xs"
+                        style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-surface)" }}
+                      />
+                    </div>
+                  ))}
+                </div>
+
+                <label className="flex items-center gap-2 pt-1 text-xs font-medium cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(meta.sponsored)}
+                    onChange={(e) => setMeta({ ...meta, sponsored: e.target.checked })}
+                  />
+                  <span>Gắn nhãn minh bạch sản phẩm mượn / tài trợ</span>
+                </label>
+
                 <div>
                   <label htmlFor="meta-deal" className="block text-xs font-semibold mb-1">
                     Link săn mã giảm giá (binhbecay.com/san-deal)
@@ -628,6 +958,28 @@ export function ArticleEditorStudio({ user, initialArticle }: ArticleEditorStudi
                     <option value="Trung bình">Trung bình</option>
                     <option value="Nâng cao">Nâng cao</option>
                   </select>
+                </div>
+                <div>
+                  <label htmlFor="meta-tools-used" className="block text-xs font-semibold mb-1">
+                    Công cụ sử dụng (cách nhau dấu phẩy)
+                  </label>
+                  <input
+                    id="meta-tools-used"
+                    type="text"
+                    value={(meta.toolsUsed || []).join(", ")}
+                    onChange={(e) =>
+                      setMeta({
+                        ...meta,
+                        toolsUsed: e.target.value
+                          .split(",")
+                          .map((s) => s.trim())
+                          .filter(Boolean),
+                      })
+                    }
+                    placeholder="Docker, FFmpeg, yt-dlp, CapCut..."
+                    className="w-full rounded-md border px-2.5 py-1.5 text-xs"
+                    style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-surface)" }}
+                  />
                 </div>
                 <div>
                   <label htmlFor="meta-fname" className="block text-xs font-semibold mb-1">
@@ -703,8 +1055,8 @@ export function ArticleEditorStudio({ user, initialArticle }: ArticleEditorStudi
             >
               <UploadCloud className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
               <span>
-                Ảnh tải lên trong trình soạn thảo được lưu trực tiếp trên máy chủ và giữ nguyên qua
-                các lần cập nhật code.
+                Ảnh tải lên trong trình soạn thảo được lưu vĩnh viễn tại máy chủ riêng và không bị
+                mất khi nâng cấp website.
               </span>
             </div>
           </div>

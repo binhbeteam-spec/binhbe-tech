@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { getSessionUser, isStaffRole } from "@/lib/auth";
 import { listArticles } from "@/lib/db";
 import { LogoutButton } from "@/components/LogoutButton";
+import { PasswordChangeCard } from "@/components/PasswordChangeCard";
+import { SavedBookmarksClient } from "@/components/SavedBookmarksClient";
 import { PenSquare, ShieldCheck } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -73,7 +75,10 @@ export default async function TaiKhoanPage() {
           borderColor: "var(--border-line)",
         }}
       >
-        <div className="border-b px-5 py-3.5 flex items-center justify-between" style={{ borderColor: "var(--border-line)" }}>
+        <div
+          className="border-b px-5 py-3.5 flex items-center justify-between"
+          style={{ borderColor: "var(--border-line)" }}
+        >
           <h2 className="font-bold text-base">Bài viết của bạn ({myArticles.length})</h2>
         </div>
 
@@ -105,7 +110,7 @@ export default async function TaiKhoanPage() {
                         {badge.text}
                       </span>
                       <span className="text-xs font-mono" style={{ color: "var(--text-soft)" }}>
-                        /{art.section} · {art.category}
+                        /{art.section} · {art.category} · {art.views} lượt đọc
                       </span>
                     </div>
                     <h3 className="font-semibold text-base truncate">{art.title}</h3>
@@ -143,6 +148,9 @@ export default async function TaiKhoanPage() {
           </div>
         )}
       </section>
+
+      <SavedBookmarksClient />
+      <PasswordChangeCard />
     </div>
   );
 }

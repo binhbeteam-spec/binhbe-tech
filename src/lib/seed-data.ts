@@ -719,6 +719,339 @@ sudo tailscale up</code></pre>
 </ol>
 `,
   },
+  // === 8 BÀI MỞ RỘNG ĐỦ BỘ 20 CHỦ ĐỀ CỐT LÕI ===
+  {
+    slug: "chon-dien-thoai-quay-dung-creator-iphone-vs-android-flagship",
+    section: "lab",
+    category: "Điện thoại",
+    title: "Chọn điện thoại quay dựng cho Creator: Góc nhìn thực tế giữa hệ iPhone Pro và Flagship Android",
+    summary:
+      "So sánh độ ổn định khung hình quay 4K60, màu da khi quay trong phòng ánh đèn LED, tốc độ chép file USB-C và khả năng kết nối mic rời.",
+    featured: false,
+    tags: ["iPhone Pro", "Android Flagship", "Quay dựng", "Creator", "USB-C"],
+    meta: {
+      productName: "iPhone Pro Series vs Flagship Android (Quay dựng Creator)",
+      priceRange: "22.000.000₫ – 34.000.000₫",
+      scoreOverall: 8.9,
+      scores: [
+        { label: "Độ ổn định quay 4K60 liên tục", score: 9.4 },
+        { label: "Chuyển ống kính mượt không giật", score: 9.3 },
+        { label: "Thu âm & nhận mic USB-C rời", score: 8.9 },
+        { label: "Tốc độ chép file ra PC Windows", score: 8.4 },
+        { label: "Tùy chỉnh thủ công (Pro Video)", score: 8.8 },
+      ],
+      goodFor:
+        "Người làm video Shorts, TikTok, vlog công nghệ muốn bấm quay là dùng được ngay, ít phải chỉnh màu hậu kỳ và cần chống rung ổn định.",
+      skipIf:
+        "Bạn chỉ quay cố định trong nhà và cần màn hình xoay lật tự ngắm góc mặt — lúc này máy ảnh mirrorless APS-C kết hợp capture card sẽ cho chất lượng sạch hơn.",
+      specs: [
+        { label: "Điểm mạnh iPhone dòng Pro", value: "Quay Apple Log / ProRes ra SSD ngoài, chuyển 3 ống kính mượt nhất, tối ưu ứng dụng TikTok/CapCut/Reels" },
+        { label: "Điểm mạnh Android Flagship", value: "Cắm dây chép file thẳng vào PC Windows như ổ USB (MTP), quay 8K/Tele xa tốt, đa nhiệm chia đôi màn hình đọc kịch bản" },
+        { label: "Cổng truyền dữ liệu khuyến nghị", value: "Bắt buộc chọn máy có cổng USB 3 (5Gbps–10Gbps) để chép file 4K nặng không bị chờ lâu" },
+      ],
+      durabilityLogs: [
+        { milestone: "Quay thực tế 45 phút liên tục", note: "Cả hai hệ máy đều ấm lên rõ rệt khi quay 4K60 dưới đèn studio; nên gắn quạt sò lạnh hoặc bật điều hòa để tránh giảm độ sáng màn hình." },
+        { milestone: "Quy trình hậu kỳ trên Windows", note: "Android kéo thả thẳng thư mục DCIM nhanh hơn; với iPhone nên bật chế độ ghi trực tiếp ra SSD ngoài hoặc dùng cáp USB 3 tốc độ 10Gbps." },
+      ],
+      dealUrl: "https://binhbecay.com/san-deal",
+      shopUrl: "https://hndshop.vn",
+    },
+    content_html: `
+<h2>Creator cần gì ở một chiếc điện thoại quay video hàng ngày?</h2>
+<p>Khi quay review thiết bị trên bàn làm việc hoặc quay vlog ngoài trời, thông số megapixel của ảnh tĩnh gần như không quan trọng bằng 3 yếu tố: <strong>độ ổn định khung hình (không rớt fps từ 60 xuống 45 khi máy nóng)</strong>, <strong>khả năng nhận micro thu âm USB-C ổn định</strong> và <strong>tốc độ chép file sang máy dựng</strong>.</p>
+
+<h2>So sánh thực tế trong quy trình sản xuất nội dung</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Tiêu chí sản xuất</th>
+      <th>Hệ iPhone dòng Pro</th>
+      <th>Flagship Android (Samsung Ultra / Xiaomi / Vivo)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Chuyển tiêu cự khi đang quay</strong></td>
+      <td>Rất mượt, ít bị nhảy màu và lộ sáng</td>
+      <td>Tốt trên thế hệ mới nhưng đôi lúc vẫn lệch cân bằng trắng nhẹ</td>
+    </tr>
+    <tr>
+      <td><strong>Cắm mic không dây USB-C</strong></td>
+      <td>Nhận chuẩn ngay trong app Camera gốc và Blackmagic Camera</td>
+      <td>Một số máy cần bật OTG hoặc chọn nguồn mic ngoài trong chế độ Pro Video</td>
+    </tr>
+    <tr>
+      <td><strong>Chép file sang PC Windows</strong></td>
+      <td>Cần cáp USB 3 chuẩn (dòng Pro) hoặc chép qua SSD ngoài</td>
+      <td>Cắm dây nhận thẳng thư mục, kéo thả cực nhanh</td>
+    </tr>
+    <tr>
+      <td><strong>Quay màn hình / Live game</strong></td>
+      <td>Xuất hình sạch qua cáp USB-C sang HDMI vào Elgato 4K S</td>
+      <td>Hỗ trợ tốt nhưng cần chọn máy hỗ trợ DisplayPort Alt Mode</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Chốt lựa chọn nhanh</h2>
+<p>Nếu ưu tiên quay nhanh, đăng ngay lên Reels/Shorts/TikTok và cần xuất HDMI quay game ổn định: chọn <strong>iPhone dòng Pro</strong> (ưu tiên dung lượng từ 256GB). Nếu bạn làm việc 100% trên PC Windows, thường xuyên chép hàng chục GB video mỗi ngày và thích chỉnh ISO/Tốc độ màn trập thủ công ngay trong app gốc: <strong>Flagship Android cổng USB 3.2</strong> sẽ tiết kiệm rất nhiều thao tác trung gian.</p>
+`,
+  },
+  {
+    slug: "bang-xep-hang-gear-ben-nhat-phong-may-hnd-gaming-center",
+    section: "lab",
+    category: "Màn hình & Khác",
+    title: "Kiểm chứng độ bền Gear sau 6–12 tháng vận hành thực tế tại phòng máy HND Gaming Center",
+    summary:
+      "Tổng hợp dữ liệu hỏng vặt thực tế (double-click chuột, liệt phím, gãy gọng tai nghe, bong pad) dưới cường độ sử dụng 12–16 tiếng/ngày tại phòng máy.",
+    featured: true,
+    tags: ["HND Gaming Center", "Độ bền Gear", "Chuột Gaming", "Bàn phím cơ", "Tai nghe"],
+    meta: {
+      productName: "Báo cáo độ bền Chuột / Phím / Tai nghe phòng máy (Cường độ cao)",
+      priceRange: "Phân khúc 500.000₫ – 2.500.000₫",
+      scoreOverall: 9.2,
+      scores: [
+        { label: "Switch quang học chống double-click", score: 9.6 },
+        { label: "Phím Hot-swap dễ thay thế", score: 9.4 },
+        { label: "Tai nghe khung thép / đệm vải", score: 8.9 },
+        { label: "Dây bọc dù chịu xoắn", score: 8.7 },
+      ],
+      goodFor:
+        "Game thủ cày nhiều giờ mỗi ngày và chủ phòng máy cần thiết bị bền bỉ, ít bảo hành, dễ thay linh kiện lẻ khi hao mòn.",
+      skipIf:
+        "Bạn thích các mẫu tai nghe giả da mỏng hoặc chuột dùng switch cơ giá rẻ không hỗ trợ thay nóng — rất dễ bong tróc và dính lỗi double-click chỉ sau 4–6 tháng.",
+      specs: [
+        { label: "Môi trường kiểm chứng", value: "Phòng máy HND Gaming Center · Tải trung bình 12–16 giờ/ngày" },
+        { label: "Lỗi chuột phổ biến nhất", value: "Double-click nút trái & loạn con lăn (encoder bụi) trên dòng dùng switch cơ giá rẻ" },
+        { label: "Giải pháp tối ưu chuột", value: "Ưu tiên chuột dùng Optical Switch (quang học) và encoder chống bụi" },
+        { label: "Giải pháp tối ưu bàn phím", value: "Bàn phím cơ có mạch Hot-swap 5-pin, keycap PBT Double-shot không bóng chữ" },
+      ],
+      durabilityLogs: [
+        { milestone: "Tháng 1 – Tháng 3", note: "Tất cả thiết bị chạy ổn định; bắt đầu thấy khác biệt ở độ bóng phím ABS so với keycap PBT." },
+        { milestone: "Tháng 6", note: "Tỷ lệ lỗi double-click ở nhóm chuột switch cơ phổ thông bắt đầu tăng rõ rệt, trong khi nhóm Optical Switch gần như bằng 0." },
+        { milestone: "Tháng 12", note: "Tai nghe gọng thép và đệm vải/da protein dày giữ phom tốt nhất; bàn phím hot-swap chỉ mất 1 phút thay switch lẻ khi kẹt nút." },
+      ],
+      dealUrl: "https://binhbecay.com/san-deal",
+      shopUrl: "https://hndshop.vn",
+    },
+    content_html: `
+<h2>Vì sao dữ liệu từ phòng máy lại giá trị hơn bài đập hộp 3 ngày?</h2>
+<p>Một chiếc chuột hay tai nghe mới bóc hộp hầu như mẫu nào cũng cho cảm giác bấm ngon và đẹp mắt. Chỉ khi đưa vào môi trường vận hành liên tục <strong>12–16 tiếng mỗi ngày</strong> với hàng trăm kiểu cầm nắm khác nhau tại <strong>HND Gaming Center</strong>, những điểm yếu về kết cấu nhựa, switch giá rẻ hay keo dán đệm tai mới lộ rõ.</p>
+
+<h2>4 quy tắc chọn Gear bền bỉ rút ra từ thực tế bảo trì</h2>
+<ol>
+  <li><strong>Chuột Gaming — Bắt buộc ưu tiên Switch Quang học (Optical) hoặc có Hot-swap:</strong> Nguyên nhân số 1 khiến game thủ phải vứt chuột là lỗi nhấp đúp (double-click) do oxy hóa lá đồng trong switch cơ học. Switch quang học dùng tia sáng cắt tín hiệu nên triệt tiêu gần như hoàn toàn căn bệnh này.</li>
+  <li><strong>Bàn phím cơ — Chọn mạch Hot-swap và Keycap PBT:</strong> Khi một nút hay dùng như <code>W, A, S, D</code> hoặc <code>Space</code> bị chập chờn do bụi/nước ngọt, mạch hot-swap cho phép rút switch cũ và cắm switch mới trong 30 giây không cần mỏ hàn.</li>
+  <li><strong>Tai nghe — Tránh hoàn toàn khớp xoay bằng nhựa mỏng:</strong> Điểm gãy nhiều nhất ở tai nghe gaming là khớp nối giữa củ tai và gọng chụp đầu. Hãy chọn dòng khung hợp kim/thép nguyên thanh chạy dọc lên đầu và đệm tai có thể tháo rời thay mới.</li>
+  <li><strong>Tay cầm — Chọn cảm biến Hall Effect hoặc TMR:</strong> Với những máy chuyên đá FC Online, cần chiết áp truyền thống chỉ chịu được vài tháng quay liên tục trước khi rơ tâm. Đầu tư cần TMR/Hall Effect ngay từ đầu rẻ hơn rất nhiều so với mua đi mua lại.</li>
+</ol>
+`,
+  },
+  {
+    slug: "quy-trinh-ai-tao-anh-video-nhac-va-long-tieng-viet-creator",
+    section: "ai",
+    category: "AI Media",
+    title: "Quy trình kết hợp AI tạo ảnh, video minh họa, nhạc nền và lồng tiếng Việt cho kênh YouTube/TikTok",
+    summary:
+      "Cách ghép nối các công cụ tạo hình ảnh, chuyển động B-roll, nhạc nền sạch bản quyền và giọng đọc TTS tiếng Việt tự nhiên để sản xuất 1 clip chỉ trong 45 phút.",
+    featured: false,
+    tags: ["AI Media", "TTS Tiếng Việt", "Shorts", "Nhạc nền", "B-roll"],
+    meta: {
+      difficulty: "Cơ bản",
+      toolsUsed: ["Kịch bản Markdown", "AI Tạo Ảnh", "TTS Tiếng Việt", "CapCut PC"],
+      downloadFilename: "checklist-san-xuat-ai-media.md",
+      downloadContent: `# Checklist 5 bước sản xuất clip ngắn bằng AI Media (45 phút)
+
+1. Kịch bản (10 phút):
+   - Hook 3 giây đầu nêu thẳng kết quả hoặc lỗi thực tế.
+   - Tổng độ dài lời thoại: 110 - 150 từ tiếng Việt (~45-55 giây).
+
+2. Lồng tiếng Việt (5 phút):
+   - Chia câu ngắn dưới 18 từ, thêm dấu phẩy đúng nhịp thở.
+   - Xuất WAV 48kHz, chuẩn hóa âm lượng khoảng -14 LUFS.
+
+3. B-roll & Hình minh họa (15 phút):
+   - Mỗi 3-4 giây đổi 1 góc ảnh/video để giữ nhịp xem.
+   - Giữ đồng nhất tỷ lệ 9:16 (1080x1920) hoặc 16:9 (1920x1080).
+
+4. Nhạc nền sạch bản quyền (5 phút):
+   - Hạ âm lượng nhạc nền từ -18dB đến -22dB so với giọng nói.
+
+5. Kiểm tra vùng an toàn (10 phút):
+   - Mở https://binhbe.tech/tools/creator-kit để kiểm tra phụ đề không bị che nút.
+`,
+    },
+    content_html: `
+<h2>Đừng dùng AI để làm thay toàn bộ — hãy dùng AI lấp đầy khoảng trống B-roll</h2>
+<p>Nhiều kênh YouTube/TikTok bị mất tương tác vì lạm dụng 100% giọng đọc đều đều vô hồn và hình ảnh giả tạo. Cách làm bền vững nhất cho creator là giữ <strong>ý tưởng và nhận định thật của chính bạn</strong>, sau đó dùng các công cụ AI để giải quyết những khâu tốn thời gian nhất: dựng hình minh họa khó quay, tạo nhạc nền không dính gậy bản quyền và hỗ trợ đọc nháp giọng Việt.</p>
+
+<h2>Quy trình 4 chặng gọn nhẹ</h2>
+<ol>
+  <li><strong>Viết lời thoại chuẩn văn nói tiếng Việt:</strong> Tránh dịch thẳng câu trúc tiếng Anh. Ngắt câu ngắn 10–18 chữ để khi đưa vào công cụ đọc tiếng Việt (TTS) nhịp nhấn tự nhiên, không bị hụt hơi.</li>
+  <li><strong>Tạo bộ hình minh họa thống nhất phong cách:</strong> Khóa cố định 1 mô tả ánh sáng, bảng màu và góc máy trong câu lệnh để tất cả các cảnh B-roll trông như quay trong cùng một studio.</li>
+  <li><strong>Chèn nhạc nền không lời đúng tiết tấu:</strong> Giữ mức âm lượng nhạc nền ở khoảng <code>-20 dB</code> để không lấn tiếng nói khi người xem mở loa điện thoại.</li>
+  <li><strong>Kiểm tra khung an toàn 9:16 trước khi xuất:</strong> Luôn kiểm tra vị trí phụ đề bằng <a href="/tools/creator-kit">Khung an toàn 9:16</a> để chữ không bị đè bởi tên kênh hay nút tương tác.</li>
+</ol>
+`,
+  },
+  {
+    slug: "toi-uu-chi-phi-dung-ai-cho-creator-va-chu-shop-nho",
+    section: "ai",
+    category: "VPS & Agent",
+    title: "Tối ưu chi phí dùng AI cho Creator & Chủ shop nhỏ: Phân tầng mô hình miễn phí và trả phí",
+    summary:
+      "Kinh nghiệm phân bổ tác vụ (tóm tắt, phân loại, OCR, viết nháp) giữa các model giá rẻ/miễn phí và model cao cấp để giảm 70–85% hóa đơn API hàng tháng.",
+    featured: false,
+    tags: ["Tối ưu chi phí", "API AI", "Router", "Prompt Caching"],
+    meta: {
+      difficulty: "Trung bình",
+      toolsUsed: ["LLM Router", "Prompt Caching", "Context Compression"],
+      downloadFilename: "bang-phan-tang-model-ai.md",
+      downloadContent: `# Ma trận phân tầng tác vụ AI tiết kiệm chi phí
+
+| Nhóm tác vụ | Tầng Model khuyến nghị | Lưu ý tiết kiệm token |
+|---|---|---|
+| Phân loại, gắn tag, trích xuất JSON đơn giản | Model Flash / Lite (miễn phí hoặc siêu rẻ) | Tắt reasoning dài, giới hạn max_tokens |
+| OCR khung hình / Quét ảnh hàng loạt | Model Vision tốc độ cao (Lite/Flash) | Resize ảnh xuống cạnh dài 1024px-1280px trước khi gửi |
+| Tóm tắt transcript video dài | Nén lịch sử hội thoại khi vượt 50k-64k token | Tách từng đoạn 10-15 phút thay vì nhồi cả file 2 tiếng |
+| Viết bài kỹ thuật sâu / Lập trình kiến trúc | Model Pro / Reasoning cao cấp | Chỉ gọi ở bước chốt dàn ý và kiểm tra lỗi cuối |
+`,
+    },
+    content_html: `
+<h2>Sai lầm phổ biến nhất khiến hóa đơn API AI tăng vọt</h2>
+<p>Nhiều bạn khi bắt đầu tự động hóa bằng n8n hay bot trợ lý trên VPS thường gắn duy nhất một mô hình đắt tiền nhất cho mọi bước: từ việc đọc tin nhắn, kiểm tra định dạng ngày tháng cho tới tóm tắt bản ghi video dài 2 tiếng. Kết quả là 80% số tiền bị đốt vào những việc lặt vặt mà mô hình nhẹ hoàn toàn làm tốt.</p>
+
+<h2>3 kỹ thuật cắt giảm 70–85% chi phí vận hành thực tế</h2>
+<ul>
+  <li><strong>Phân tầng tác vụ qua Router trung gian:</strong> Tách riêng luồng <em>tác vụ nền (worker/phân loại/OCR)</em> chạy bằng model tốc độ cao chi phí thấp, chỉ dùng model mạnh khi cần tư duy logic phức tạp hoặc duyệt nội dung cuối.</li>
+  <li><strong>Nén ngữ cảnh (Context Compression) ở ngưỡng 50.000–64.000 token:</strong> Với bot chat dài ngày trên Telegram, nếu để lịch sử phình lên 150.000–200.000 token mỗi lượt gửi sẽ vừa tốn tiền vừa dính giới hạn tốc độ (429). Hãy cấu hình tự động tóm tắt hội thoại cũ khi chạm ngưỡng.</li>
+  <li><strong>Tận dụng Prompt Caching:</strong> Giữ phần hướng dẫn hệ thống (System Prompt) cố định ở đầu chuỗi và chỉ thay đổi dữ liệu động ở cuối để nhà cung cấp áp dụng giá cache rẻ hơn gấp nhiều lần.</li>
+</ul>
+`,
+  },
+  {
+    slug: "checklist-xay-dung-he-thong-san-deal-va-dieu-huong-da-kenh",
+    section: "ai",
+    category: "Công cụ nội bộ",
+    title: "Checklist xây dựng hệ thống săn deal tự động & điều hướng lưu lượng đa kênh bền vững",
+    summary:
+      "Kiến trúc tách vai rõ ràng giữa kênh video (YouTube/TikTok), trạm chuyển đổi deal (binhbecay.com/san-deal) và trang công cụ/kiểm chứng (binhbe.tech).",
+    featured: false,
+    tags: ["Affiliate", "Cross-Traffic", "Hệ sinh thái", "Tự động hóa"],
+    meta: {
+      difficulty: "Cơ bản",
+      toolsUsed: ["Next.js", "Shopee Open API", "Umami Analytics", "Discord Bot"],
+      downloadFilename: "checklist-dieu-huong-he-sinh-thai.md",
+      downloadContent: `# Checklist vận hành phễu đa kênh 4 điểm chạm
+
+- [ ] YouTube / Shorts: Gắn link trực tiếp tới đúng công cụ hoặc bài đánh giá cụ thể (tránh chỉ đặt link trang chủ).
+- [ ] binhbe.tech (Tools / Lab / Wiki): Cung cấp giải pháp dùng ngay miễn phí -> gắn nút minh bạch sang trang săn mã và cửa hàng chính hãng.
+- [ ] binhbecay.com/san-deal: Tự động tách link sản phẩm sang cổng áp mã Shopee nhanh trên điện thoại.
+- [ ] hndshop.vn: Tiếp nhận khách có nhu cầu tư vấn lắp PC và mua bảo hành trực tiếp.
+- [ ] Đo lường định kỳ: Theo dõi lượt dùng tool và tỷ lệ nhấp chuyển tiếp bằng Umami + Google Search Console.
+`,
+    },
+    content_html: `
+<h2>Tại sao không nên dồn tất cả tính năng vào một trang web duy nhất?</h2>
+<p>Khi người dùng tìm cách sửa lỗi tay cầm hoặc tính thông số OBS, họ cần một trang kỹ thuật gọn gàng, tải nhanh, không rối mắt bởi các khung khuyến mãi dày đặc. Ngược lại, khi họ đã chốt xong mẫu tay cầm muốn mua, họ cần một trạm lấy mã giảm giá thật nhanh trên điện thoại.</p>
+
+<h2>Nguyên tắc nối phễu tự nhiên không gây khó chịu</h2>
+<ol>
+  <li><strong>Giải quyết trọn vẹn nỗi đau trước:</strong> Không khóa công cụ, không bắt đăng nhập mới cho đo tay cầm hay đọc hướng dẫn sửa lỗi.</li>
+  <li><strong>Gắn gợi ý đúng ngữ cảnh:</strong> Chỉ hiển thị gợi ý tay cầm chống trôi khi người dùng kiểm tra thấy tay cũ bị lệch tâm, hoặc ở phần kết luận bài đánh giá Tech Lab.</li>
+  <li><strong>Tách bạch 2 lựa chọn mua hàng:</strong> Luôn đặt song song nút <em>Săn mã giảm giá online</em> (về <a href="https://binhbecay.com/san-deal" target="_blank" rel="noopener noreferrer">binhbecay.com/san-deal</a>) và <em>Mua bảo hành trực tiếp</em> (về <a href="https://hndshop.vn" target="_blank" rel="noopener noreferrer">hndshop.vn</a>) để người mua tự chọn phương án có lợi nhất cho họ.</li>
+</ol>
+`,
+  },
+  {
+    slug: "khac-phuc-giat-drop-fps-khi-vua-da-fc-online-vua-bat-obs",
+    section: "wiki",
+    category: "OBS & Livestream",
+    title: "Khắc phục triệt để lỗi giật, tụt FPS khi vừa đá FC Online vừa bật OBS Livestream",
+    summary:
+      "6 bước xử lý chuẩn từ tài liệu OBS Studio: tắt HAGS, chạy OBS quyền Administrator, khóa khung hình giữ dư 10–15% GPU và tránh Display Capture.",
+    featured: true,
+    tags: ["FC Online", "Drop FPS", "OBS Studio", "HAGS", "Windows"],
+    meta: {
+      symptoms: "Bình thường đá FC Online rất mượt, nhưng hễ bật OBS lên là khung hình bị khựng nhẹ (micro-stutter) hoặc OBS báo Skipped Frames / Rendering Lag.",
+      fixMinutes: "5 phút",
+    },
+    content_html: `
+<h2>Nguyên nhân gốc rễ khiến OBS làm khựng game</h2>
+<p>Khi game chạy không giới hạn FPS, card đồ họa (GPU) thường bị đẩy lên mức tải 98–100%. Lúc này OBS không còn khoảng trống GPU để dựng khung hình cảnh live (scene compositing), dẫn tới hiện tượng rớt khung hình dù CPU vẫn còn rất rảnh.</p>
+
+<h2>6 bước khắc phục chuẩn xác trong 5 phút</h2>
+<ol>
+  <li><strong>Tắt Hardware-Accelerated GPU Scheduling (HAGS) trên Windows:</strong> Mở <em>Settings → System → Display → Graphics → Change default graphics settings</em> → chuyển <strong>Hardware-accelerated GPU scheduling</strong> sang <strong>Off</strong>, sau đó khởi động lại máy. Đây là nguyên nhân số 1 gây xung đột với OBS trên Windows 10/11.</li>
+  <li><strong>Bật Windows Game Mode:</strong> Vào <em>Settings → Gaming → Game Mode</em> và bật <strong>On</strong> để Windows giữ ổn định tài nguyên nền.</li>
+  <li><strong>Luôn chạy OBS với quyền Administrator:</strong> Nhấp chuột phải vào biểu tượng OBS → <em>Properties → Compatibility</em> → tích chọn <strong>Run this program as an administrator</strong>. Việc này giúp Windows cấp độ ưu tiên GPU cho OBS không bị game chiếm sạch.</li>
+  <li><strong>Giới hạn FPS trong game:</strong> Khóa FPS FC Online ở đúng tần số quét màn hình (ví dụ 60, 120 hoặc 144 FPS) để chừa tối thiểu 10–15% công suất GPU cho OBS.</li>
+  <li><strong>Dùng Game Capture thay vì Display Capture:</strong> Không dùng chung Display Capture với Game Capture trong cùng một Scene vì Windows phải nhân đôi khung hình desktop gây trễ hình.</li>
+  <li><strong>Chọn đúng bộ mã hóa phần cứng:</strong> Dùng <code>NVIDIA NVENC</code> (hoặc <code>Intel QuickSync</code> / <code>AMD AMF</code>) thay vì <code>x264</code> để không đè nặng lên CPU; đồng thời có thể nhấp chuột phải vào màn hình xem trước OBS chọn tắt <em>Enable Preview</em> khi đang thi đấu.</li>
+</ol>
+`,
+  },
+  {
+    slug: "di-day-am-thanh-chong-nhieu-ground-loop-cho-soundcard-roi",
+    section: "wiki",
+    category: "Âm thanh & Phòng thu",
+    title: "Hướng dẫn đi dây âm thanh triệt tiêu tiếng rè, nhiễu nền (Ground Loop / USB Whine) cho Soundcard rời",
+    summary:
+      "Cách khoanh vùng nguyên nhân tiếng ù 50Hz hoặc tiếng rít theo nhịp GPU khi cắm soundcard vào PC, dùng cáp cân bằng TRS/XLR và bộ cách ly USB.",
+    featured: false,
+    tags: ["Ground Loop", "Nhiễu âm thanh", "Soundcard", "USB Isolator", "XLR"],
+    meta: {
+      symptoms: "Tai nghe hoặc loa kiểm âm phát ra tiếng ù đều (50Hz) hoặc tiếng rít rè rè thay đổi âm sắc mỗi khi di chuột hay mở game nặng.",
+      fixMinutes: "10 phút kiểm tra",
+    },
+    content_html: `
+<h2>Bước 1: Khoanh vùng nguồn nhiễu trong 60 giây</h2>
+<ul>
+  <li><strong>Thử rút dây USB khỏi PC:</strong> Nếu soundcard có pin (như Maonocaster E2 Gen 2) hoặc nguồn rời, hãy rút dây USB nối PC ra rồi nghe thử bằng tai nghe. Nếu tiếng rít biến mất hoàn toàn, thủ phạm là <strong>nhiễu vòng lặp tiếp địa từ nguồn PC/VGA truyền qua cổng USB</strong>.</li>
+  <li><strong>Kiểm tra dây nối ra loa:</strong> Nếu cắm tai nghe sạch nhưng bật loa kiểm âm lại ù, nhiễu nằm ở đoạn dây tín hiệu giữa soundcard và loa (hoặc do PC và loa cắm ở 2 ổ điện tường khác nhau).</li>
+</ul>
+
+<h2>Bước 2: 4 cách xử lý dứt điểm theo thứ tự từ miễn phí tới phần cứng</h2>
+<ol>
+  <li><strong>Gom toàn bộ thiết bị vào chung 1 ổ cắm chia điện duy nhất (Star Ground):</strong> Cắm thùng PC, màn hình, soundcard và loa kiểm âm vào chung một ổ điện chịu tải tốt, tránh cắm nối tiếp nhiều ổ chia dây chồng chéo. Tuyệt đối không dùng đầu chuyển bẻ chân nối đất 3 chấu sang 2 chấu vì mất an toàn điện.</li>
+  <li><strong>Chuyển sang dây Balanced (XLR hoặc 6.3mm TRS 2 vạch đen):</strong> Thay thế hoàn toàn dây 3.5mm hoặc dây RCA / TS 1 vạch đen không cân bằng ở đường nối từ soundcard ra loa kiểm âm. Dây cân bằng tự triệt tiêu nhiễu điện từ đi dọc theo dây.</li>
+  <li><strong>Lắp USB Isolator (khi bị tiếng rít theo GPU qua cổng USB):</strong> Nếu tiếng rít thay đổi khi bạn vào game, gắn một cục cách ly USB 2.0 High-Speed (như Topping HS02 hoặc iFi iDefender+) sẽ cắt đứt đường mass nhiễu từ bo mạch chủ máy tính sang soundcard.</li>
+  <li><strong>Dùng cục lọc nhiễu đường Line (Audio Ground Loop Isolator):</strong> Nếu vẫn còn ù khi nối giữa 2 máy tính (Dual PC stream) hoặc từ soundcard ra loa, chèn một bộ biến áp cách ly thụ động (như Behringer HD400 cho cổng 6.3mm TRS) vào giữa đường dây.</li>
+</ol>
+`,
+  },
+  {
+    slug: "kiem-tra-suc-khoe-ssd-va-toi-uu-bo-nho-dung-phim",
+    section: "wiki",
+    category: "Windows & SSD",
+    title: "Cách kiểm tra sức khỏe ổ cứng SSD (SMART / TBW) và tối ưu dung lượng khi dựng video",
+    summary:
+      "Hướng dẫn đọc chỉ số phần trăm tuổi thọ, nhiệt độ hoạt động của ổ NVMe, giữ ngưỡng trống 15–20% để không bị tụt tốc độ ghi và dọn cache CapCut an toàn.",
+    featured: false,
+    tags: ["SSD NVMe", "CrystalDiskInfo", "TBW", "CapCut Cache", "Windows"],
+    meta: {
+      symptoms: "Ổ SSD đầy đỏ, tốc độ chép video đột ngột tụt xuống dưới 100 MB/s hoặc CapCut dựng bị giật khung hình.",
+      fixMinutes: "5 phút",
+    },
+    content_html: `
+<h2>Vì sao SSD bị đầy lại làm máy chậm đi rõ rệt?</h2>
+<p>Ổ cứng SSD hiện đại sử dụng vùng dung lượng trống còn lại làm bộ nhớ đệm giả lập tốc độ cao (Dynamic SLC Cache). Khi bạn dùng đầy trên 85–90% dung lượng ổ, vùng đệm này bị thu hẹp tối đa khiến tốc độ ghi rơi tự do và làm tăng hệ số khuếch đại ghi (Write Amplification), khiến chip nhớ mau mòn hơn.</p>
+
+<h2>4 thao tác kiểm tra &amp; bảo dưỡng SSD định kỳ</h2>
+<ol>
+  <li><strong>Đọc thông số SMART bằng CrystalDiskInfo:</strong> Chú ý 3 con số quan trọng nhất:
+    <ul>
+      <li><strong>Health Status (%):</strong> Cho biết mức hao mòn còn lại theo chỉ số TBW của hãng.</li>
+      <li><strong>Total Host Writes (GB/TB):</strong> Tổng dữ liệu bạn đã ghi lên ổ so với hạn mức TBW (ví dụ Kingston KC3000 2TB chịu tới 1.600 TBW).</li>
+      <li><strong>Temperature (°C):</strong> Nên giữ dưới 65°C khi tải nặng; nếu thường xuyên vượt 70–75°C cần lắp thêm tản nhiệt nhôm cho khe M.2.</li>
+    </ul>
+  </li>
+  <li><strong>Luôn giữ trống tối thiểu 15–20% dung lượng mỗi phân vùng SSD:</strong> Ví dụ ổ 1TB (931GB thực tế) nên chừa trống ít nhất 150GB để ổ duy trì tốc độ ghi cao nhất khi quay OBS hoặc xuất video.</li>
+  <li><strong>Dọn thư mục Cache CapCut &amp; Premiere định kỳ:</strong> Trong CapCut PC, vào <em>Cài đặt (Settings) → Hiệu suất (Performance)</em> → bật tự động xóa bộ nhớ đệm sau 14–30 ngày và trỏ thư mục Cache sang ổ SSD phụ có DRAM thay vì ổ C cài Windows.</li>
+  <li><strong>Không chống phân mảnh (Defrag) SSD:</strong> Windows tự chạy lệnh <code>TRIM</code> định kỳ cho SSD; tuyệt đối không dùng phần mềm ngoài chạy Defrag truyền thống vì chỉ làm mòn chip nhớ vô ích.</li>
+</ol>
+`,
+  },
 ];
 
 export const SEED_SETUP_ITEMS = [

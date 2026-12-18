@@ -68,9 +68,41 @@ export interface ArticleRecord {
   meta: ArticleMeta;
   featured: boolean;
   views: number;
+  helpful_votes: number;
   created_at: string;
   updated_at: string;
   published_at: string | null;
+}
+
+export interface ArticleCommentRecord {
+  id: number;
+  article_id: number;
+  article_title?: string;
+  article_slug?: string;
+  article_section?: ArticleSection;
+  user_id: number | null;
+  author_name: string;
+  author_role: string;
+  content: string;
+  status: "approved" | "hidden";
+  created_at: string;
+}
+
+export interface ArticleRevisionRecord {
+  id: number;
+  article_id: number;
+  editor_name: string;
+  title: string;
+  created_at: string;
+}
+
+export interface ContributorStat {
+  author_name: string;
+  username: string | null;
+  role: string;
+  article_count: number;
+  total_views: number;
+  total_votes: number;
 }
 
 export interface SetupItemRecord {
